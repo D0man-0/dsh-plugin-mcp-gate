@@ -9,6 +9,8 @@ Keep tool sets out of the model's context until a chat needs them — and start 
 ![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)
 ![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-3c873a)
 
+English · [Русский](README.ru.md)
+
 [Features](#features) · [Requirements](#requirements) · [Installation](#installation) · [Configuration](#configuration) · [Using the gate](#using-the-gate) · [How it works](#how-it-works) · [Routes](#routes) · [Limitations](#limitations)
 
 </div>

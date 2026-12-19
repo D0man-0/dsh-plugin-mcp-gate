@@ -1,0 +1,5 @@
+# This bundle ships no gated servers on purpose. Add your own tool sets to the
+# profile's cordis.patch.yml under `- id: mcp-gate` (see README > Configuration).
+- insert:
+    - id: mcp-gate
+      name: 'dsh-plugin-mcp-gate'

@@ -1,0 +1,55 @@
+{
+  "name": "dsh-plugin-mcp-gate",
+  "version": "1.0.0",
+  "description": "Per-chat tool gating for DeepSeek Harness: hides configured tool sets and starts MCP servers only while a chat needs them.",
+  "license": "MIT",
+  "author": "Doman_",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/D0man-0/dsh-plugin-mcp-gate.git"
+  },
+  "homepage": "https://github.com/D0man-0/dsh-plugin-mcp-gate#readme",
+  "bugs": {
+    "url": "https://github.com/D0man-0/dsh-plugin-mcp-gate/issues"
+  },
+  "type": "module",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "mcp",
+    "tool-gate",
+    "on-demand"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

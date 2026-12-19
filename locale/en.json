@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCP tool gate",
+    "description": "Keeps configured tool sets out of every request until a chat opens them, and starts an MCP server only while some chat has it open. One MCP button in the Session header opens a per-chat list with a switch, a state and a tool count per entry; the agent also gets one small gate tool per entry whose actions on, off and status change the same state. State is per chat: each session opens its own entries, subagents follow the chat that created them, and switches are remembered across restarts. Entries with an mcp block are started on demand through the Host MCP manager and stopped when the last chat closes them, so nothing runs at boot. Turning the bundle off removes the button and stops every server the gate started."
+  }
+}

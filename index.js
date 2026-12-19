@@ -122,6 +122,8 @@ export function apply(ctx, config = {}) {
   const agents = new Map()
   /** @type {Map<string, () => void>} server key -> mcpManager registration disposer. */
   const running = new Map()
+  /** @type {Map<string, number>} server key -> last observed tool count (survives stopped servers). */
+  const totals = new Map()
   let syncing = false
   let resync = false
 
@@ -137,6 +139,11 @@ export function apply(ctx, config = {}) {
           if (entry[server.key] === true) map.set(server.key, true)
         }
         if (map.size > 0) chats.set(chatId, map)
+      }
+      if (raw.totals && typeof raw.totals === 'object') {
+        for (const [key, value] of Object.entries(raw.totals)) {
+          if (Number.isInteger(value) && value > 0) totals.set(key, value)
+        }
       }
     }
   } catch {
@@ -156,7 +163,12 @@ export function apply(ctx, config = {}) {
         }
         if (Object.keys(entry).length > 0) sessions[chatId] = entry
       }
-      fs.writeFileSync(file, JSON.stringify({ version: STATE_VERSION, sessions }, null, 2))
+      const remembered = {}
+      for (const server of servers) {
+        const value = totals.get(server.key)
+        if (Number.isInteger(value) && value > 0) remembered[server.key] = value
+      }
+      fs.writeFileSync(file, JSON.stringify({ version: STATE_VERSION, sessions, totals: remembered }, null, 2))
     } catch (error) {
       ctx.logger?.warn?.(`mcp-gate: cannot persist state: ${String(error)}`)
     }
@@ -250,6 +262,26 @@ export function apply(ctx, config = {}) {
       if (String(definition?.name).startsWith(prefix)) total += 1
     }
     return total
+  }
+
+  /**
+   * Remember the tool count of every running set so the header menu can keep
+   * showing it while the server is stopped (stopped servers register no tools).
+   */
+  function refreshTotals() {
+    let changed = false
+    for (const server of servers) {
+      const live = count(server.prefix)
+      if (live <= 0) continue
+      // Tools can appear and disappear while a server is still connecting or
+      // shutting down; only a connected manager entry has a stable count.
+      if (server.mcp !== undefined && serverState(server.key) !== 'connected') continue
+      if (totals.get(server.key) !== live) {
+        totals.set(server.key, live)
+        changed = true
+      }
+    }
+    if (changed) persist()
   }
 
   /**
@@ -373,18 +405,24 @@ export function apply(ctx, config = {}) {
    * @returns {{ session: string, servers: { key: string, label: string, prefix: string, open: boolean, total: number, visible: number, startable: boolean, state: string }[] }} payload.
    */
   function statusPayload(chatId) {
+    refreshTotals()
     return {
       session: chatId,
       servers: servers.map(server => {
-        const total = count(server.prefix)
+        // A stopped server registers no tools; report its last observed count
+        // so the menu keeps showing "0 of N" instead of dropping the number.
+        const live = count(server.prefix)
+        const remembered = totals.get(server.key) ?? 0
         const isOpenNow = isOpen(chatId, server.key)
         return {
           key: server.key,
           label: server.label,
           prefix: server.prefix,
           open: isOpenNow,
-          total,
-          visible: isOpenNow ? total : 0,
+          total: live,
+          visible: isOpenNow ? live : 0,
+          remembered,
+          connected: live > 0,
           startable: server.mcp !== undefined,
           state: server.mcp === undefined ? 'static' : serverState(server.key),
         }
@@ -416,7 +454,10 @@ export function apply(ctx, config = {}) {
     agents.delete(agent)
     reconcile()
   })
-  ctx.on('tools/change', () => { syncAll() })
+  ctx.on('tools/change', () => {
+    refreshTotals()
+    syncAll()
+  })
 
   for (const server of servers) {
     ctx.tools.register({

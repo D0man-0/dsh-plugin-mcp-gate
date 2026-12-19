@@ -109,7 +109,7 @@ Here the gate only masks `deploy_*` tools; it starts nothing, and the owning plu
 
 ### Session header menu
 
-The `MCP` button in the Session header (top right, before the session menu) opens a list built from the configuration. Each row shows the entry label, its switch, and either the tool count (`visible of total`) or `starting…` while the server connects. Switching a row changes the state for the current chat only.
+The `MCP` button in the Session header (top right, before the session menu) opens a list built from the configuration. Each row shows the entry label, its switch, and either the tool count (`visible of total`) or `starting…` while the server connects. The total is remembered from the last time the server was connected, so a stopped server still shows `0 of 59`; an entry that has never connected shows `—`. Switching a row changes the state for the current chat only.
 
 ### Gate tools
 
@@ -137,10 +137,10 @@ The Web UI talks to the Host through two exact Fetch routes on the authenticated
 
 | Route | Description |
 |---|---|
-| `GET /api/mcp-gate/status?session=<id>` | `{ session, servers: [{ key, label, prefix, open, total, visible, startable, state }] }` |
+| `GET /api/mcp-gate/status?session=<id>` | `{ session, servers: [{ key, label, prefix, open, total, visible, remembered, connected, startable, state }] }` |
 | `POST /api/mcp-gate/toggle` | Body `{ "session": "<id>", "server": "<key>", "open": true }` (`open` optional to flip) |
 
-`state` is `off` while no server is registered, the MCP manager's state while it is (`connecting`, `connected`, `reconnecting`, `failed`, …), or `static` for entries without `mcp`.
+`state` is `off` while no server is registered, the MCP manager's state while it is (`connecting`, `connected`, `reconnecting`, `failed`, …), or `static` for entries without `mcp`. `connected` is true while the entry's tools are registered, `total` is the registered count right now (0 while the server is stopped), `remembered` is the last count observed while it was connected (what the menu shows for a stopped entry), and `visible` is the count the model can see (live total when open, else 0).
 
 ## Limitations
 

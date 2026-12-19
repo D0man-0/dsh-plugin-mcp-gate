@@ -38,6 +38,7 @@ window.__ModuleLoader__.load({
       'state.starting': 'starting…',
       'state.failed': 'failed',
       'count': '{visible} of {total}',
+      'count.unknown': '—',
       'failed': 'MCP gate unavailable',
     }
     const ru = {
@@ -51,6 +52,7 @@ window.__ModuleLoader__.load({
       'state.starting': 'запуск…',
       'state.failed': 'ошибка',
       'count': '{visible} из {total}',
+      'count.unknown': '—',
       'failed': 'Шлюз MCP недоступен',
     }
 
@@ -237,13 +239,16 @@ window.__ModuleLoader__.load({
                 const isOpen = server?.open === true
                 const label = String(server?.label ?? server?.key ?? 'MCP')
                 const total = Number(server?.total ?? 0)
-                const visible = isOpen ? total : 0
+                const remembered = Number(server?.remembered ?? 0)
+                const connected = server?.connected === true
+                const visible = isOpen ? Number(server?.visible ?? 0) : 0
                 const state = String(server?.state ?? '')
-                const countText = total > 0
-                  ? t('count', { visible, total })
-                  : isOpen
-                    ? t('state.starting')
-                    : state === 'failed' ? t('state.failed') : ''
+                const shown = total > 0 ? total : remembered
+                const countText = isOpen && connected !== true
+                  ? state === 'failed' ? t('state.failed') : t('state.starting')
+                  : shown > 0
+                    ? t('count', { visible, total: shown })
+                    : t('count.unknown')
                 return h('button', {
                   key: String(server?.key ?? label),
                   type: 'button',
